@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freshia | Taste the Authentic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* Freshia Brand Palette */
+        :root {
+            --brand-primary: #F97316; /* Zest Orange */
+            --brand-secondary: #15803d; /* Basil Green */
+            --cream: #FFFBF7;
+            --surface: #ffffff;
+            --text-main: #292524;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--surface);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .serif-font {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF7ED; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FDBA74; 
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--brand-primary); 
+        }
+
+        /* Utilities */
+        .glass-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .btn-primary {
+            background-color: var(--brand-primary);
+            color: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(249, 115, 22, 0.3);
+            background-color: #EA580C;
+        }
+
+        .tab-btn.active {
+            background-color: var(--brand-primary);
+            color: white;
+            border-color: var(--brand-primary);
+        }
+        
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+
+        .form-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .form-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Leaf Canvas behind Hero */
+        #leaf-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Reservation Canvas */
+        #reservation-canvas {
+            border-radius: 12px;
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.02);
+            width: 100%;
+            height: auto;
+        }
+        
+        .review-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .review-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="selection:bg-orange-100 selection:text-orange-900">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-header transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-24">
+                
+                <!-- Left Links -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#menu" class="text-sm font-bold uppercase tracking-widest hover:text-orange-600 transition-colors">Menu</a>
+                    <a href="#about" class="text-sm font-bold uppercase tracking-widest hover:text-orange-600 transition-colors">Story</a>
+                    <a href="#reviews" class="text-sm font-bold uppercase tracking-widest hover:text-orange-600 transition-colors">Reviews</a>
+                </div>
+
+                <!-- Logo Center -->
+                <div class="flex-shrink-0 flex items-center justify-center cursor-pointer transform hover:scale-105 transition-transform" onclick="window.scrollTo(0,0)">
+                    <span class="serif-font text-4xl font-bold text-orange-600 italic">Freshia.</span>
+                </div>
+
+                <!-- Right Links & CTA -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#locations" class="text-sm font-bold uppercase tracking-widest hover:text-orange-600 transition-colors">Locations</a>
+                    <!-- Updated Link to the new combined section -->
+                    <a href="#order-book" onclick="activateTab('book')" class="px-6 py-3 rounded-full btn-primary text-sm font-bold uppercase tracking-widest">
+                        Book a Table
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button class="mobile-menu-button p-2 text-gray-600 hover:text-orange-600 focus:outline-none">
+                        <i data-lucide="menu" class="w-8 h-8"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div class="hidden mobile-menu md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg">
+            <a href="#menu" class="block py-4 px-6 text-center text-sm font-bold uppercase tracking-widest hover:bg-orange-50 hover:text-orange-600">Menu</a>
+            <a href="#about" class="block py-4 px-6 text-center text-sm font-bold uppercase tracking-widest hover:bg-orange-50 hover:text-orange-600">Story</a>
+            <a href="#reviews" class="block py-4 px-6 text-center text-sm font-bold uppercase tracking-widest hover:bg-orange-50 hover:text-orange-600">Reviews</a>
+            <a href="#locations" class="block py-4 px-6 text-center text-sm font-bold uppercase tracking-widest hover:bg-orange-50 hover:text-orange-600">Locations</a>
+            <div class="p-4">
+                <a href="#" onclick="activateTab('book')" class="block w-full py-4 text-center rounded-full btn-primary text-sm font-bold uppercase tracking-widest">
+                    Book a Table
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-24 overflow-hidden bg-orange-50/30">
+        <canvas id="leaf-canvas"></canvas>
+        
+        <div class="relative z-10 max-w-7xl mx-auto px-4 text-center">
+            <span class="inline-block py-1 px-4 border border-green-600 rounded-full text-green-700 text-xs font-bold uppercase tracking-[0.2em] mb-6 bg-white shadow-sm">
+                Farm to Table Experience
+            </span>
+            
+            <h1 class="text-6xl md:text-8xl lg:text-9xl font-bold text-slate-900 leading-[0.9] mb-8">
+                Nature on <br>
+                <span class="text-orange-600 italic">Your Plate</span>
+            </h1>
+            
+            <p class="max-w-xl mx-auto text-xl text-gray-600 mb-10 leading-relaxed font-light">
+                We believe in the honest flavor of real ingredients. Sourced locally, plated beautifully, and served with a spirit of warmth.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <a href="#order-book" onclick="activateTab('order')" class="px-10 py-4 rounded-full btn-primary text-base font-bold uppercase tracking-wider shadow-lg">
+                    Order Online
+                </a>
+                <a href="#menu" class="group flex items-center gap-3 px-8 py-4 rounded-full bg-white text-gray-900 border border-gray-200 hover:border-orange-300 transition-colors">
+                    <div class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                        <i data-lucide="eye" class="w-3 h-3 fill-current"></i>
+                    </div>
+                    <span class="font-bold text-sm uppercase tracking-wider">View Menu</span>
+                </a>
+            </div>
+        </div>
+        <div class="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-white to-transparent"></div>
+    </section>
+
+    <!-- Ingredients / Values Section -->
+    <section id="about" class="py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+                <div class="flex flex-col items-center group">
+                    <div class="w-20 h-20 rounded-full bg-green-50 flex items-center justify-center text-green-600 mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <i data-lucide="sprout" class="w-10 h-10"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3 serif-font">100% Organic</h3>
+                    <p class="text-gray-500 leading-relaxed px-4">Every leaf, root, and grain is sourced from certified organic local farms.</p>
+                </div>
+                <div class="flex flex-col items-center group">
+                    <div class="w-20 h-20 rounded-full bg-orange-50 flex items-center justify-center text-orange-600 mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <i data-lucide="flame" class="w-10 h-10"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3 serif-font">Wood Fired</h3>
+                    <p class="text-gray-500 leading-relaxed px-4">We cook with primitive fire to bring out the deepest nuances.</p>
+                </div>
+                <div class="flex flex-col items-center group">
+                    <div class="w-20 h-20 rounded-full bg-yellow-50 flex items-center justify-center text-yellow-600 mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <i data-lucide="chef-hat" class="w-10 h-10"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3 serif-font">Master Chefs</h3>
+                    <p class="text-gray-500 leading-relaxed px-4">Led by Michelin-star alumni who treat every plate as a canvas.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Menu Grid -->
+    <section id="menu" class="py-24 bg-stone-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="text-orange-600 font-bold tracking-widest text-xs uppercase mb-2 block">Curated Selection</span>
+                <h2 class="text-5xl font-bold serif-font text-gray-900">Signature Dishes</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Dish 1 -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col gap-4 border border-gray-100 group">
+                    <div class="w-full h-48 bg-orange-100 rounded-2xl flex items-center justify-center overflow-hidden relative">
+                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110" style="background-image: url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=500');"></div>
+                    </div>
+                    <div class="flex-1 text-left px-2">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold serif-font">Harvest Bowl</h3>
+                            <span class="text-green-600 font-bold text-lg">$18</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-4 leading-relaxed">Quinoa, roasted sweet potato, kale, avocado, tahini dressing.</p>
+                        <button onclick="activateTab('order')" class="text-xs font-bold uppercase tracking-widest text-orange-600 hover:text-orange-800 transition-colors">Order Now</button>
+                    </div>
+                </div>
+
+                <!-- Dish 2 -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col gap-4 border border-gray-100 group">
+                    <div class="w-full h-48 bg-red-100 rounded-2xl flex items-center justify-center overflow-hidden relative">
+                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110" style="background-image: url('https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&q=80&w=500');"></div>
+                    </div>
+                    <div class="flex-1 text-left px-2">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold serif-font">Tuscan Salmon</h3>
+                            <span class="text-green-600 font-bold text-lg">$26</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-4 leading-relaxed">Pan-seared wild salmon, creamy garlic sauce, sun-dried tomatoes.</p>
+                        <button onclick="activateTab('order')" class="text-xs font-bold uppercase tracking-widest text-orange-600 hover:text-orange-800 transition-colors">Order Now</button>
+                    </div>
+                </div>
+
+                <!-- Dish 3 (New) -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col gap-4 border border-gray-100 group">
+                    <div class="w-full h-48 bg-gray-100 rounded-2xl flex items-center justify-center overflow-hidden relative">
+                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110" style="background-image: url('https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&q=80&w=500');"></div>
+                    </div>
+                    <div class="flex-1 text-left px-2">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold serif-font">Wild Mushroom Risotto</h3>
+                            <span class="text-green-600 font-bold text-lg">$24</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-4 leading-relaxed">Arborio rice, porcini dust, truffle oil, and shaved parmesan.</p>
+                        <button onclick="activateTab('order')" class="text-xs font-bold uppercase tracking-widest text-orange-600 hover:text-orange-800 transition-colors">Order Now</button>
+                    </div>
+                </div>
+
+                <!-- Dish 4 (New) -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col gap-4 border border-gray-100 group">
+                    <div class="w-full h-48 bg-yellow-100 rounded-2xl flex items-center justify-center overflow-hidden relative">
+                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110" style="background-image: url('https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&q=80&w=500');"></div>
+                    </div>
+                    <div class="flex-1 text-left px-2">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold serif-font">Garden Pesto Pasta</h3>
+                            <span class="text-green-600 font-bold text-lg">$19</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-4 leading-relaxed">Handmade tagliatelle, basil-walnut pesto, cherry tomatoes.</p>
+                        <button onclick="activateTab('order')" class="text-xs font-bold uppercase tracking-widest text-orange-600 hover:text-orange-800 transition-colors">Order Now</button>
+                    </div>
+                </div>
+
+                <!-- Dish 5 (New) -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col gap-4 border border-gray-100 group">
+                    <div class="w-full h-48 bg-orange-50 rounded-2xl flex items-center justify-center overflow-hidden relative">
+                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110" style="background-image: url('https://images.unsplash.com/photo-1518492104633-130d0cc84637?auto=format&fit=crop&q=80&w=500');"></div>
+                    </div>
+                    <div class="flex-1 text-left px-2">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold serif-font">Citrus Glazed Duck</h3>
+                            <span class="text-green-600 font-bold text-lg">$32</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-4 leading-relaxed">Slow-roasted duck breast, blood orange glaze, fennel salad.</p>
+                        <button onclick="activateTab('order')" class="text-xs font-bold uppercase tracking-widest text-orange-600 hover:text-orange-800 transition-colors">Order Now</button>
+                    </div>
+                </div>
+
+                <!-- Dish 6 (New) -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col gap-4 border border-gray-100 group">
+                    <div class="w-full h-48 bg-pink-100 rounded-2xl flex items-center justify-center overflow-hidden relative">
+                        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110" style="background-image: url('https://images.unsplash.com/photo-1488477181946-6428a029177b?auto=format&fit=crop&q=80&w=500');"></div>
+                    </div>
+                    <div class="flex-1 text-left px-2">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xl font-bold serif-font">Berry Panna Cotta</h3>
+                            <span class="text-green-600 font-bold text-lg">$14</span>
+                        </div>
+                        <p class="text-gray-500 text-sm mb-4 leading-relaxed">Vanilla bean cream, wild berry coulis, fresh mint garnish.</p>
+                        <button onclick="activateTab('order')" class="text-xs font-bold uppercase tracking-widest text-orange-600 hover:text-orange-800 transition-colors">Order Now</button>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="#" class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest border-b-2 border-black pb-1 hover:text-orange-600 hover:border-orange-600 transition-all">
+                    See Full Seasonal Menu <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section id="reviews" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <i data-lucide="heart" class="w-10 h-10 text-orange-500 mx-auto mb-4 fill-current"></i>
+                <h2 class="text-4xl font-bold serif-font text-gray-900 mb-4">Community Love</h2>
+                <p class="text-gray-500 max-w-2xl mx-auto">Don't just take our word for it. Here is what our guests are saying about their Freshia experience.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Review 1 -->
+                <div class="bg-gray-50 p-8 rounded-3xl review-card relative">
+                    <i data-lucide="quote" class="w-8 h-8 text-orange-200 absolute top-8 left-8"></i>
+                    <div class="relative z-10">
+                        <div class="flex text-yellow-400 mb-4">
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        </div>
+                        <p class="text-gray-600 italic mb-6 leading-relaxed">"I've never tasted vegetables this fresh. The Harvest Bowl changed my perception of healthy food entirely. The atmosphere is just magical."</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-gray-200 rounded-full bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150')"></div>
+                            <div>
+                                <h4 class="font-bold text-gray-900">Sarah Jenkins</h4>
+                                <p class="text-xs text-gray-400 uppercase tracking-wide">Food Blogger</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 2 -->
+                <div class="bg-gray-50 p-8 rounded-3xl review-card relative">
+                    <i data-lucide="quote" class="w-8 h-8 text-orange-200 absolute top-8 left-8"></i>
+                    <div class="relative z-10">
+                        <div class="flex text-yellow-400 mb-4">
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                        </div>
+                        <p class="text-gray-600 italic mb-6 leading-relaxed">"The visual reservation system is so cool! We booked the window seat for our anniversary and the staff treated us like royalty. 10/10 recommended."</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-gray-200 rounded-full bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=150')"></div>
+                            <div>
+                                <h4 class="font-bold text-gray-900">Michael Chen</h4>
+                                <p class="text-xs text-gray-400 uppercase tracking-wide">Regular Guest</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 3 -->
+                <div class="bg-gray-50 p-8 rounded-3xl review-card relative">
+                    <i data-lucide="quote" class="w-8 h-8 text-orange-200 absolute top-8 left-8"></i>
+                    <div class="relative z-10">
+                        <div class="flex text-yellow-400 mb-4">
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                            <i data-lucide="star" class="w-4 h-4"></i>
+                        </div>
+                        <p class="text-gray-600 italic mb-6 leading-relaxed">"The Citrus Glazed Duck is a masterpiece. Complex flavors, perfectly cooked, and plated like art. Freshia is now my go-to spot for business dinners."</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-gray-200 rounded-full bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150')"></div>
+                            <div>
+                                <h4 class="font-bold text-gray-900">Elena Rodriguez</h4>
+                                <p class="text-xs text-gray-400 uppercase tracking-wide">Executive Chef</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW: Booking & Ordering Hybrid Section -->
+    <section id="order-book" class="py-24 bg-gray-900 text-white relative overflow-hidden">
+        <!-- Abstract Circles -->
+        <div class="absolute top-0 right-0 w-96 h-96 bg-orange-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 transform translate-x-1/2 -translate-y-1/2"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-green-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 transform -translate-x-1/2 translate-y-1/2"></div>
+
+        <div class="max-w-5xl mx-auto px-4 relative z-10">
+            <div class="text-center mb-12">
+                <i data-lucide="utensils-crossed" class="w-12 h-12 mx-auto mb-6 text-orange-500"></i>
+                <h2 class="text-4xl md:text-5xl font-bold serif-font mb-4">Your Freshia Experience</h2>
+                <p class="text-gray-400 text-lg">Select a table from our floor plan or order online.</p>
+            </div>
+
+            <!-- Tab Toggles -->
+            <div class="flex justify-center gap-4 mb-10">
+                <button onclick="switchTab('book')" id="btn-book" class="tab-btn active px-8 py-3 rounded-full border border-gray-600 text-sm font-bold uppercase tracking-widest hover:border-orange-500 transition-colors">
+                    Visual Reservation
+                </button>
+                <button onclick="switchTab('order')" id="btn-order" class="tab-btn px-8 py-3 rounded-full border border-gray-600 text-sm font-bold uppercase tracking-widest hover:border-orange-500 transition-colors">
+                    Order Online
+                </button>
+            </div>
+            
+            <!-- Container for Forms/Canvas -->
+            <div class="bg-white text-gray-900 rounded-3xl p-6 md:p-10 shadow-2xl">
+                
+                <!-- CANVAS BOOKING SYSTEM -->
+                <div id="form-book" class="form-content active">
+                    <div class="flex flex-col lg:flex-row gap-8">
+                        <!-- Left: Canvas -->
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-xl font-bold serif-font">Select a Table</h3>
+                                <div class="flex gap-3 text-xs font-bold uppercase tracking-wide">
+                                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-green-500"></span> Available</span>
+                                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-gray-300"></span> Taken</span>
+                                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-orange-500"></span> Selected</span>
+                                </div>
+                            </div>
+                            <!-- Canvas Element -->
+                            <div class="relative w-full overflow-hidden rounded-xl border border-gray-200">
+                                <canvas id="reservation-canvas" width="600" height="400"></canvas>
+                                <div class="absolute bottom-4 left-4 bg-white/90 backdrop-blur px-3 py-1 rounded text-xs font-bold text-gray-500">
+                                    Patio & Dining Room
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-2 text-center">Click on any green table to start your reservation.</p>
+                        </div>
+
+                        <!-- Right: Selected Table Details (Hidden initially) -->
+                        <div class="lg:w-1/3 bg-gray-50 p-6 rounded-xl border border-gray-100 flex flex-col justify-center" id="booking-details-panel">
+                            <div id="empty-state" class="text-center text-gray-400">
+                                <i data-lucide="map" class="w-12 h-12 mx-auto mb-3 opacity-50"></i>
+                                <p>Please select a table on the map to view details.</p>
+                            </div>
+
+                            <div id="selected-state" class="hidden">
+                                <h4 class="text-2xl font-bold serif-font text-orange-600 mb-1" id="selected-table-name">Table #1</h4>
+                                <p class="text-sm font-bold text-gray-500 mb-6" id="selected-table-seats">Seats 4 Guests • By the Window</p>
+                                
+                                <form class="space-y-4">
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Time</label>
+                                        <select class="w-full p-3 rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-orange-500">
+                                            <option>6:00 PM</option>
+                                            <option>7:00 PM</option>
+                                            <option>8:00 PM</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Name</label>
+                                        <input type="text" placeholder="Your Name" class="w-full p-3 rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-orange-500">
+                                    </div>
+                                    <button type="button" class="w-full py-3 bg-orange-600 text-white font-bold uppercase rounded-lg hover:bg-orange-700 transition-colors shadow-lg mt-2">
+                                        Confirm Booking
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ordering Form -->
+                <div id="form-order" class="form-content">
+                    <div class="text-center mb-8">
+                        <h3 class="text-2xl font-bold serif-font mb-2">Start Your Order</h3>
+                        <p class="text-gray-500 text-sm">Delivery or Pickup available.</p>
+                    </div>
+                    <form class="space-y-6 max-w-2xl mx-auto">
+                        <!-- Toggle Delivery/Pickup -->
+                        <div class="flex bg-gray-100 p-1 rounded-lg w-full md:w-fit mx-auto mb-6">
+                            <label class="flex-1 md:flex-none text-center px-6 py-2 rounded-md bg-white shadow-sm cursor-pointer text-sm font-bold">
+                                <input type="radio" name="service_type" class="hidden" checked> Delivery
+                            </label>
+                            <label class="flex-1 md:flex-none text-center px-6 py-2 rounded-md cursor-pointer text-sm font-bold text-gray-500 hover:text-gray-900">
+                                <input type="radio" name="service_type" class="hidden"> Pickup
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="md:col-span-2 space-y-1">
+                                <label class="text-xs font-bold uppercase tracking-wide text-gray-500">Delivery Address</label>
+                                <div class="relative">
+                                    <i data-lucide="map-pin" class="absolute left-4 top-3.5 w-5 h-5 text-gray-400"></i>
+                                    <input type="text" placeholder="Enter your street address" class="w-full bg-gray-50 border border-gray-200 rounded-lg pl-12 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-bold uppercase tracking-wide text-gray-500">Apartment / Suite</label>
+                                <input type="text" placeholder="Apt 4B" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            </div>
+                        </div>
+
+                        <div class="mt-8 pt-6 border-t border-gray-100">
+                            <button type="submit" class="w-full bg-gray-900 text-white py-4 rounded-xl font-bold uppercase tracking-wider hover:bg-orange-600 transition-colors flex items-center justify-center gap-2">
+                                Proceed to Menu Selection <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Enhanced Footer -->
+    <footer class="bg-black text-white py-20 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+                
+                <!-- Brand Info -->
+                <div class="col-span-1">
+                    <span class="serif-font text-4xl font-bold text-orange-500 italic mb-6 block">Freshia.</span>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                        We are on a mission to bring the farm directly to your table. Sustainable, organic, and always delicious.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 hover:text-white hover:bg-orange-600 transition-all"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 hover:text-white hover:bg-orange-600 transition-all"><i data-lucide="facebook" class="w-5 h-5"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-gray-400 hover:text-white hover:bg-orange-600 transition-all"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <div>
+                    <h4 class="font-bold uppercase tracking-widest text-xs mb-8 text-gray-300">Explore</h4>
+                    <ul class="space-y-4 text-sm text-gray-500">
+                        <li><a href="#" class="hover:text-orange-500 transition-colors">Our Menu</a></li>
+                        <li><a href="#" class="hover:text-orange-500 transition-colors">Private Dining</a></li>
+                        <li><a href="#" class="hover:text-orange-500 transition-colors">Catering</a></li>
+                        <li><a href="#" class="hover:text-orange-500 transition-colors">Gift Cards</a></li>
+                        <li><a href="#" class="hover:text-orange-500 transition-colors">Careers</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Contact -->
+                <div>
+                    <h4 class="font-bold uppercase tracking-widest text-xs mb-8 text-gray-300">Visit Us</h4>
+                    <ul class="space-y-4 text-sm text-gray-500">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="map-pin" class="w-5 h-5 mt-1 text-orange-600"></i>
+                            <span>123 Culinary Ave,<br>Food District, NY 10012</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="phone" class="w-5 h-5 text-orange-600"></i>
+                            <a href="tel:+1234567890" class="hover:text-white transition-colors">+1 (555) 123-4567</a>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="mail" class="w-5 h-5 text-orange-600"></i>
+                            <a href="mailto:hello@freshia.com" class="hover:text-white transition-colors">hello@freshia.com</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div>
+                    <h4 class="font-bold uppercase tracking-widest text-xs mb-8 text-gray-300">Stay in the Loop</h4>
+                    <p class="text-gray-500 text-sm mb-4">Join our newsletter for seasonal updates and exclusive events.</p>
+                    <form class="space-y-2">
+                        <input type="email" placeholder="Email Address" class="w-full bg-gray-900 border border-gray-800 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500 text-sm">
+                        <button class="w-full bg-orange-600 text-white px-4 py-3 rounded-lg text-sm font-bold uppercase tracking-wider hover:bg-orange-700 transition-colors">
+                            Subscribe
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-900 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-xs text-gray-600">&copy; 2024 Freshia Restaurant Group. All rights reserved.</p>
+                <div class="flex space-x-6 text-xs text-gray-600">
+                    <a href="#" class="hover:text-white">Privacy Policy</a>
+                    <a href="#" class="hover:text-white">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // Navbar Logic
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 10) {
+                nav.classList.add('shadow-sm');
+                nav.style.height = '80px';
+            } else {
+                nav.classList.remove('shadow-sm');
+                nav.style.height = '96px';
+            }
+        });
+
+        // --- TAB LOGIC ---
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.form-content').forEach(form => form.classList.remove('active'));
+            document.getElementById(`btn-${tabName}`).classList.add('active');
+            document.getElementById(`form-${tabName}`).classList.add('active');
+        }
+
+        function activateTab(tabName) {
+            const section = document.getElementById('order-book');
+            section.scrollIntoView({ behavior: 'smooth' });
+            switchTab(tabName);
+        }
+
+        // --- LEAF ANIMATION (HERO) ---
+        const leafCanvas = document.getElementById('leaf-canvas');
+        const leafCtx = leafCanvas.getContext('2d');
+        let lWidth, lHeight;
+        let leaves = [];
+
+        class Leaf {
+            constructor() { this.reset(); this.y = Math.random() * lHeight; }
+            reset() {
+                this.x = Math.random() * lWidth;
+                this.y = -50;
+                this.size = Math.random() * 15 + 10;
+                this.speedY = Math.random() * 1 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.02;
+                this.color = `rgba(${20 + Math.random()*40}, ${128 + Math.random()*60}, ${60 + Math.random()*20}, ${0.1 + Math.random()*0.2})`;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += Math.sin(this.y * 0.01) + this.speedX;
+                this.rotation += this.rotationSpeed;
+                if (this.y > lHeight + 50) this.reset();
+            }
+            draw() {
+                leafCtx.save();
+                leafCtx.translate(this.x, this.y);
+                leafCtx.rotate(this.rotation);
+                leafCtx.fillStyle = this.color;
+                leafCtx.beginPath();
+                leafCtx.moveTo(0, -this.size/2); 
+                leafCtx.bezierCurveTo(this.size/2, -this.size/2, this.size/2, this.size/2, 0, this.size/2);
+                leafCtx.bezierCurveTo(-this.size/2, this.size/2, -this.size/2, -this.size/2, 0, -this.size/2);
+                leafCtx.fill();
+                leafCtx.restore();
+            }
+        }
+
+        function initLeafs() {
+            lWidth = leafCanvas.width = window.innerWidth;
+            lHeight = leafCanvas.height = window.innerHeight;
+            leaves = [];
+            for(let i=0; i<30; i++) leaves.push(new Leaf());
+            animateLeafs();
+        }
+
+        function animateLeafs() {
+            leafCtx.clearRect(0, 0, lWidth, lHeight);
+            leaves.forEach(leaf => { leaf.update(); leaf.draw(); });
+            requestAnimationFrame(animateLeafs);
+        }
+
+        // --- INTERACTIVE RESERVATION CANVAS LOGIC ---
+        const resCanvas = document.getElementById('reservation-canvas');
+        const resCtx = resCanvas.getContext('2d');
+        let tables = [];
+        let selectedTableId = null;
+        let mouseX = 0, mouseY = 0;
+
+        // Table Class
+        class Table {
+            constructor(id, x, y, size, seats, type, status) {
+                this.id = id;
+                this.x = x;
+                this.y = y;
+                this.size = size; // Radius for circle, width for rect
+                this.seats = seats;
+                this.type = type; // 'circle' or 'rect'
+                this.status = status; // 'available', 'taken', 'selected'
+                this.hovered = false;
+            }
+
+            isHovered(mx, my) {
+                if (this.type === 'circle') {
+                    const dist = Math.sqrt((mx - this.x) ** 2 + (my - this.y) ** 2);
+                    return dist < this.size;
+                } else {
+                    return mx > this.x - this.size/2 && mx < this.x + this.size/2 && 
+                           my > this.y - this.size/2 && my < this.y + this.size/2;
+                }
+            }
+
+            draw() {
+                resCtx.save();
+                
+                // Color Logic
+                let fillStyle = '#22c55e'; // Green (Available)
+                if (this.status === 'taken') fillStyle = '#d1d5db'; // Gray
+                else if (this.id === selectedTableId) fillStyle = '#F97316'; // Orange (Selected)
+                else if (this.hovered && this.status !== 'taken') fillStyle = '#15803d'; // Dark Green (Hover)
+
+                resCtx.fillStyle = fillStyle;
+                resCtx.shadowColor = 'rgba(0,0,0,0.1)';
+                resCtx.shadowBlur = 5;
+
+                // Draw Table
+                resCtx.beginPath();
+                if (this.type === 'circle') {
+                    resCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                } else {
+                    resCtx.roundRect(this.x - this.size/2, this.y - this.size/2, this.size, this.size, 8);
+                }
+                resCtx.fill();
+
+                // Draw Seats (Decorations)
+                resCtx.fillStyle = '#666';
+                const seatSize = 6;
+                const dist = this.size + 10;
+                for(let i=0; i<this.seats; i++) {
+                    const angle = (Math.PI * 2 / this.seats) * i;
+                    const sx = this.x + Math.cos(angle) * dist;
+                    const sy = this.y + Math.sin(angle) * dist;
+                    resCtx.beginPath();
+                    resCtx.arc(sx, sy, seatSize, 0, Math.PI*2);
+                    resCtx.fill();
+                }
+
+                // Text
+                resCtx.fillStyle = '#fff';
+                resCtx.font = 'bold 14px sans-serif';
+                resCtx.textAlign = 'center';
+                resCtx.textBaseline = 'middle';
+                resCtx.fillText(this.id, this.x, this.y);
+
+                resCtx.restore();
+            }
+        }
+
+        // Initialize Tables
+        function initTables() {
+            // Main Room
+            tables.push(new Table(1, 100, 100, 25, 4, 'circle', 'available'));
+            tables.push(new Table(2, 200, 100, 25, 4, 'circle', 'taken'));
+            tables.push(new Table(3, 300, 100, 25, 4, 'circle', 'available'));
+            tables.push(new Table(4, 100, 200, 30, 6, 'rect', 'available'));
+            tables.push(new Table(5, 250, 200, 30, 6, 'rect', 'available'));
+            
+            // Window Side
+            tables.push(new Table(6, 450, 80, 20, 2, 'circle', 'available'));
+            tables.push(new Table(7, 450, 150, 20, 2, 'circle', 'available'));
+            
+            // Patio
+            tables.push(new Table(8, 100, 320, 25, 4, 'circle', 'taken'));
+            tables.push(new Table(9, 200, 320, 25, 4, 'circle', 'available'));
+            tables.push(new Table(10, 300, 320, 25, 4, 'circle', 'available'));
+        }
+
+        function drawRoom() {
+            // Draw floor
+            resCtx.fillStyle = '#f9fafb';
+            resCtx.fillRect(0,0, resCanvas.width, resCanvas.height);
+            
+            // Draw walls/zones
+            resCtx.strokeStyle = '#e5e7eb';
+            resCtx.lineWidth = 2;
+            
+            // Patio Divider
+            resCtx.beginPath();
+            resCtx.moveTo(0, 280);
+            resCtx.lineTo(600, 280);
+            resCtx.setLineDash([10, 10]);
+            resCtx.stroke();
+            resCtx.setLineDash([]);
+            
+            // Labels
+            resCtx.fillStyle = '#9ca3af';
+            resCtx.font = '10px sans-serif';
+            resCtx.fillText('MAIN DINING', 40, 30);
+            resCtx.fillText('PATIO (OUTDOORS)', 50, 300);
+            resCtx.fillText('WINDOW VIEW', 500, 30);
+        }
+
+        function animateTables() {
+            resCtx.clearRect(0,0, resCanvas.width, resCanvas.height);
+            drawRoom();
+            
+            tables.forEach(t => {
+                t.hovered = t.isHovered(mouseX, mouseY);
+                t.draw();
+            });
+            requestAnimationFrame(animateTables);
+        }
+
+        // Interaction Handlers
+        resCanvas.addEventListener('mousemove', (e) => {
+            const rect = resCanvas.getBoundingClientRect();
+            // Scale mouse coordinates to canvas resolution
+            const scaleX = resCanvas.width / rect.width;
+            const scaleY = resCanvas.height / rect.height;
+            mouseX = (e.clientX - rect.left) * scaleX;
+            mouseY = (e.clientY - rect.top) * scaleY;
+            
+            // Change cursor
+            let hovering = false;
+            tables.forEach(t => {
+                if(t.isHovered(mouseX, mouseY) && t.status !== 'taken') hovering = true;
+            });
+            resCanvas.style.cursor = hovering ? 'pointer' : 'default';
+        });
+
+        resCanvas.addEventListener('click', () => {
+            tables.forEach(t => {
+                if(t.isHovered(mouseX, mouseY) && t.status !== 'taken') {
+                    selectedTableId = t.id;
+                    updateBookingPanel(t);
+                }
+            });
+        });
+
+        function updateBookingPanel(table) {
+            document.getElementById('empty-state').classList.add('hidden');
+            document.getElementById('selected-state').classList.remove('hidden');
+            
+            document.getElementById('selected-table-name').innerText = `Table #${table.id}`;
+            let location = table.y > 280 ? 'Patio' : (table.x > 400 ? 'Window View' : 'Main Dining');
+            document.getElementById('selected-table-seats').innerText = `Seats ${table.seats} Guests • ${location}`;
+        }
+
+        window.onload = () => {
+            initLeafs();
+            initTables();
+            animateTables();
+        };
+        window.addEventListener('resize', initLeafs);
+
+    </script>
+</body>
+</html>
